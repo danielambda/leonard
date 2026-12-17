@@ -74,10 +74,15 @@ on the same database and shows the state rebuilt from SQLite, with all four
 commands still pending. The example has no network transport, so commands stay
 queued until a transport accepts them.
 
-`flake.nix` provides `rustc`, `cargo`, `rustfmt`, `clippy`, `rust-analyzer`,
-`mold`, and the `sqlite` CLI. SQLite itself is compiled in through
-`rusqlite`'s `bundled` feature, so the build does not depend on a system
-SQLite library.
+`flake.nix` uses [rust-flake](https://github.com/juspay/rust-flake) (Crane) to
+expose every workspace crate as a package and a clippy check, plus `cargo test`
+and `cargo fmt` flake checks. The pinned toolchain comes from
+`rust-toolchain.toml`, and the devShell adds `mold`, `jujutsu`, `nixd`, and the
+`sqlite` CLI. SQLite itself is compiled in through `rusqlite`'s `bundled`
+feature, so the build does not depend on a system SQLite library.
+
+`nix flake check` runs the whole suite, and `nix build .#leonard-todo` builds a
+single crate.
 
 ## What the developer writes
 

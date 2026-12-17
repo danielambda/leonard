@@ -17,21 +17,8 @@ jobs:
 
       - uses: cachix/install-nix-action@v31
 
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock', 'flake.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-cargo-
+      - name: Flake checks (formatting, clippy, tests)
+        run: nix flake check
 
-      - name: Check formatting
-        run: nix develop --command cargo fmt --all --check
-
-      - name: Clippy
-        run: nix develop --command cargo clippy --workspace --all-targets -- -D warnings
-
-      - name: Run tests
-        run: nix develop --command cargo test --workspace
+      - name: Build workspace crates
+        run: nix build .#leonard .#leonard-macros .#leonard-server .#leonard-todo
