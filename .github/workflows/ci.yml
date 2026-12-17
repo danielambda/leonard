@@ -23,20 +23,27 @@ jobs:
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
           extra_nix_config: |
-            keep-env-derivations = true
-            keep-outputs = true
+            keep-derivations = false
+            keep-outputs = false
 
       - name: Restore and save Nix store
         uses: nix-community/cache-nix-action@v7
         with:
-          primary-key: nix-${{ runner.os }}-${{ hashFiles('flake.lock', '**/*.nix', 'rust-toolchain.toml', 'rustfmt.toml', 'Cargo.lock', '**/Cargo.toml') }}
-          restore-prefixes-first-match: nix-${{ runner.os }}-
+          primary-key: nix-v3-${{ runner.os }}-${{ hashFiles('flake.lock', '**/*.nix', 'rust-toolchain.toml', 'rustfmt.toml', 'Cargo.lock', '**/Cargo.toml', '**/*.rs') }}
+          restore-prefixes-first-match: nix-v3-${{ runner.os }}-
           paths: |
             ~/.cache/nix
-          gc-max-store-size-linux: 7G
+          # Always collect garbage before saving. Only GC roots created in the
+          # last step (final outputs, check artifacts and vendored crates) are
+          # kept, so the cache stays tiny instead of retaining the whole
+          # toolchain/build closure.
+          gc-max-store-size-linux: 0
           purge: true
-          purge-prefixes: nix-${{ runner.os }}-
-          purge-last-accessed: P7D
+          purge-prefixes: |
+            nix-${{ runner.os }}-
+            nix-v2-${{ runner.os }}-
+            nix-v3-${{ runner.os }}-
+          purge-created: 0
           purge-primary-key: never
 
       - name: Run flake checks
@@ -44,3 +51,25 @@ jobs:
 
       - name: Build workspace crates
         run: nix build .#leonard .#leonard-macros .#leonard-server .#leonard-todo
+
+      - name: Root cache contents
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/ci-roots
+
+          nix flake archive --json . > /tmp/ci-roots/flake-inputs.json
+          i=0
+          while IFS= read -r path; do
+            nix-store --add-root "/tmp/ci-roots/flake-input-$i" --realise "$path" > /dev/null
+            i=$((i + 1))
+          done < <(jq -r '.. | objects | .path? // empty' /tmp/ci-roots/flake-inputs.json)
+
+          for check in $(nix eval --json .#checks.x86_64-linux --apply builtins.attrNames | jq -r '.[]'); do
+            nix build --out-link "/tmp/ci-roots/check-$check" ".#checks.x86_64-linux.$check"
+          done
+
+          for pkg in leonard leonard-macros leonard-server leonard-todo; do
+            nix build --out-link "/tmp/ci-roots/package-$pkg" ".#packages.x86_64-linux.$pkg"
+          done
+
+          nix build --out-link /tmp/ci-roots/vendor-cargo-deps .#packages.x86_64-linux.ci-vendor-deps
