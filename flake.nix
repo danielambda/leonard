@@ -20,6 +20,10 @@
       ];
 
       perSystem = { config, self', pkgs, ... }: {
+        rust-project.toolchain = (pkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml).override {
+          extensions = [ "rust-src" "rust-analyzer" "clippy" "rustfmt" ];
+        };
+
         packages.default = self'.packages.leonard;
 
         devShells.default = pkgs.mkShell {
