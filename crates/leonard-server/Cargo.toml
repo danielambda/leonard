@@ -1,0 +1,9 @@
+[package]
+name = "leonard-server"
+description = "Placeholder for the Leonard server companion (planned; see README.md)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]

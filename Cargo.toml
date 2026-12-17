@@ -1,0 +1,22 @@
+[workspace]
+resolver = "3"
+members = [
+  "crates/leonard",
+  "crates/leonard-macros",
+  "crates/leonard-server",
+  "examples/todo",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.89"
+
+[workspace.dependencies]
+anyhow = "1.0.100"
+prost = "0.14.6"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+tempfile = "3"
+thiserror = "2.0.21"
+uuid = { version = "1.29.3", features = ["v4"] }

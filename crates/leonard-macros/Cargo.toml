@@ -1,0 +1,12 @@
+[package]
+name = "leonard-macros"
+description = "Placeholder for Leonard's composition macros (planned; see README.md)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+proc-macro = true
+
+[dependencies]

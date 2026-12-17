@@ -1,0 +1,16 @@
+[package]
+name = "leonard-todo"
+description = "To-do example and crash test for the Leonard client prototype."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+leonard = { path = "../../crates/leonard" }
+prost.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
